@@ -8,6 +8,8 @@ use Weather\Ui\Sensor;
 
 require __DIR__ . '/../vendor/autoload.php';
 
+date_default_timezone_set('America/Halifax');
+
 $format = static function($result): string {
   return sprintf("%.02f", $result);
 };
@@ -91,7 +93,7 @@ $app->get('/', function(Request $request, Response $response, $args) use($db, $f
         $formatted .= "
           <td class='high'>{$f($yesterday[$fullSensor]['high'])}</td>
           <td class='low'>{$f($yesterday[$fullSensor]['low'])}</td>
-        </tr>";
+        ";
       } else {
         $formatted .= "
           <td class='high'>{$f("Pending")}</td>
@@ -118,6 +120,8 @@ $app->get('/', function(Request $request, Response $response, $args) use($db, $f
       .location {
         padding: 0.3em;
         text-align: center;
+        background-color: #dddddd;
+        font-weight: bold;
       }
 
       td {
