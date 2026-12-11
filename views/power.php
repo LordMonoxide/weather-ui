@@ -67,12 +67,18 @@ foreach($today as $sensorName => $rates) {
   foreach($rates as $index => $sensorData) {
     $formatted .= "<tr>";
 
+    if($index === 0) {
+      $ratesCount = count($rates);
+      $formatted .= "
+        <td rowspan='$ratesCount' class='name'>{$sensorData['sensor_name']}</td>
+      ";
+    }
+
     if($sensorData['is_current']) {
       $ratesCount = count($rates);
       $watts = sprintf("%.2f", $sensorData['latest_kw'] * 1000);
 
       $formatted .= "
-        <td rowspan='$ratesCount' class='name'>{$sensorData['sensor_name']}</td>
         <td rowspan='$ratesCount' class='current right'>{$watts}W</td>
       ";
     }
@@ -96,7 +102,7 @@ foreach($today as $sensorName => $rates) {
 
 <html lang="en">
   <head>
-    <title>Weather</title>
+    <title>Power</title>
     <meta http-equiv="refresh" content="30">
     <style>
       body {
