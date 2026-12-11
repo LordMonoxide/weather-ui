@@ -71,7 +71,7 @@ foreach($today as $sensorName => $rates) {
 
       $formatted .= "
         <td rowspan='$ratesCount'>{$sensorData['sensor_name']}</td>
-        <td rowspan='$ratesCount' class='right'>{$watts}kW</td>
+        <td rowspan='$ratesCount' class='right'>{$watts}W</td>
       ";
     }
 
@@ -80,7 +80,7 @@ foreach($today as $sensorName => $rates) {
 
     $formatted .= "
       <td class='$rateClass'>{$rateMap[$sensorData['rate_tier']]}</td>
-      <td class='right'>{$kwh}kWh</td>
+      <td class='right'>{$kwh}Wh</td>
       <td class='right'>\${$sensorData['daily_cost']}</td>
     ";
 
