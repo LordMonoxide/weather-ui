@@ -46,9 +46,10 @@ foreach($todayResults as $result) {
 }
 
 // Find the newest results
-$maxDate = new DateTime("1970-01-01");
-$maxIndex = -1;
-foreach($today as &$results) {
+foreach($today as $name => &$results) {
+  $maxDate = new DateTime("1970-01-01");
+  $maxIndex = -1;
+
   foreach($results as $index => $result) {
     $resultDate = new DateTime($result['last_recorded_at']);
     if($resultDate > $maxDate) {
@@ -75,12 +76,12 @@ foreach($today as $sensorName => $rates) {
 
       for($i = 0; $i < $ratesCount; $i++) {
         if($rates[$i]['is_current']) {
-          $watts = $sensorData['latest_kw'] * 1000;
+          $watts = $rates[$i]['latest_kw'] * 1000;
 
           if($watts >= 0) {
-            $watts = sprintf("%.2f", $sensorData['latest_kw'] * 1000);
+            $watts = sprintf("%.2f", $watts);
           } else {
-            $watts = sprintf("-%.2f", abs($sensorData['latest_kw'] * 1000));
+            $watts = sprintf("-%.2f", abs($watts));
           }
 
           $formatted .= "
@@ -88,6 +89,10 @@ foreach($today as $sensorName => $rates) {
           ";
         }
       }
+    }
+
+    if(empty($sensorData['rate_tier'])) {
+      throw new RuntimeException($sensorName . ": " . var_export($sensorData, true));
     }
 
     $rateClass = strtolower($sensorData['rate_tier']);
