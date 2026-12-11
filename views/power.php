@@ -87,10 +87,18 @@ foreach($today as $sensorName => $rates) {
     $rateClass = strtolower($sensorData['rate_tier']);
     $kwh = $sensorData['daily_kwh'] * 1000;
 
+    $cost = $sensorData['daily_cost'];
+
+    if($cost >= 0) {
+      $cost = '$' . $cost;
+    } else {
+      $cost = '-$' . abs($cost);
+    }
+
     $formatted .= "
       <td class='$rateClass'>{$rateMap[$sensorData['rate_tier']]}</td>
       <td class='right'>{$kwh}Wh</td>
-      <td class='right'>\${$sensorData['daily_cost']}</td>
+      <td class='right'>$cost</td>
     ";
 
     $formatted .= "<td class='timestamp'>{$sensorData['last_recorded_at']}</td></tr>";
