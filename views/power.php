@@ -67,19 +67,21 @@ foreach($today as $sensorName => $rates) {
 
     if($sensorData['is_current']) {
       $ratesCount = count($rates);
+      $watts = sprintf("%.2f", $sensorData['latest_kw'] * 1000);
 
       $formatted .= "
         <td rowspan='$ratesCount'>{$sensorData['sensor_name']}</td>
-        <td rowspan='$ratesCount'>{$sensorData['latest_kw']}kW</td>
+        <td rowspan='$ratesCount' class='right'>{$watts}kW</td>
       ";
     }
 
     $rateClass = strtolower($sensorData['rate_tier']);
+    $kwh = $sensorData['daily_kwh'] * 1000;
 
     $formatted .= "
       <td class='$rateClass'>{$rateMap[$sensorData['rate_tier']]}</td>
-      <td>{$sensorData['daily_kwh']}kWh</td>
-      <td>\${$sensorData['daily_cost']}</td>
+      <td class='right'>{$kwh}kWh</td>
+      <td class='right'>\${$sensorData['daily_cost']}</td>
     ";
 
     $formatted .= "<td class='timestamp'>{$sensorData['last_recorded_at']}</td></tr>";
@@ -123,6 +125,10 @@ foreach($today as $sensorName => $rates) {
 
       td.off_peak {
         background-color: #d8ffe3;
+      }
+
+      td.right {
+        text-align: right;
       }
 
       .last-refresh {
