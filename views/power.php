@@ -31,28 +31,56 @@ $todayResults = $db->query(
   ORDER BY
     ord.`order` IS NULL,
     ord.`order`,
-    names.sensor_name;
+    names.sensor_name,
+    rates.rate_tier;
 SQL
 )->fetchAll(PDO::FETCH_ASSOC);
 
 $today = [];
 
 foreach($todayResults as $result) {
+  $result['is_current'] = false;
   $today[$result['sensor_name']][] = $result;
+}
+
+// Find the newest results
+$maxDate = new DateTime("1970-01-01");
+$maxIndex = -1;
+foreach($today as &$results) {
+  foreach($results as $index => $result) {
+    $resultDate = new DateTime($result['last_recorded_at']);
+    if($resultDate > $maxDate) {
+      $maxDate = $resultDate;
+      $maxIndex = $index;
+    }
+  }
+
+  $results[$maxIndex]['is_current'] = true;
 }
 
 $now = date('Y-m-d H:i:s');
 
 $formatted = '';
 foreach($today as $sensorName => $rates) {
-  foreach($rates as $sensorData) {
-    $formatted .= "<tr>
-        <td>{$sensorData['sensor_name']}</td>
-        <td>{$rateMap[$sensorData['rate_tier']]}</td>
-        <td>{$sensorData['daily_kwh']}kWh</td>
-        <td>\${$sensorData['daily_cost']}</td>
-        <td>{$sensorData['latest_kw']}kW</td>
+  foreach($rates as $index => $sensorData) {
+    $formatted .= "<tr>";
+
+    if($sensorData['is_current']) {
+      $ratesCount = count($rates);
+
+      $formatted .= "
+        <td rowspan='$ratesCount'>{$sensorData['sensor_name']}</td>
+        <td rowspan='$ratesCount'>{$sensorData['latest_kw']}kW</td>
       ";
+    }
+
+    $rateClass = strtolower($sensorData['rate_tier']);
+
+    $formatted .= "
+      <td class='$rateClass'>{$rateMap[$sensorData['rate_tier']]}</td>
+      <td>{$sensorData['daily_kwh']}kWh</td>
+      <td>\${$sensorData['daily_cost']}</td>
+    ";
 
     $formatted .= "<td class='timestamp'>{$sensorData['last_recorded_at']}</td></tr>";
   }
@@ -71,13 +99,6 @@ foreach($today as $sensorName => $rates) {
         font-family: Arial, Helvetica, sans-serif;
       }
 
-      .location {
-        padding: 0.3em;
-        text-align: center;
-        background-color: #dddddd;
-        font-weight: bold;
-      }
-
       td {
         padding-left: 0.5em;
         padding-right: 0.5em;
@@ -92,8 +113,16 @@ foreach($today as $sensorName => $rates) {
         background-color: #f2f2f2;
       }
 
-      td:not(:first-child,:last-child) {
-        text-align: right;
+      td.on_peak {
+        background-color: #ffd0d0;
+      }
+
+      td.mid_peak {
+        background-color: #fff9ce;
+      }
+
+      td.off_peak {
+        background-color: #d8ffe3;
       }
 
       .last-refresh {
@@ -106,10 +135,10 @@ foreach($today as $sensorName => $rates) {
       <thead>
         <tr>
           <td>Sensor</td>
+          <td>Current kW</td>
           <td>Rate Tier</td>
           <td>Total kWh</td>
           <td>Total Cost</td>
-          <td>Current kW</td>
           <td>Updated</td>
         </tr>
       </thead>
