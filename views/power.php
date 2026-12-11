@@ -28,6 +28,8 @@ $todayResults = $db->query(
     ON summaries.rate_id = rates.rate_id
   LEFT JOIN sensor_order ord
     ON names.sensor_id = ord.sensor_id
+  WHERE
+    DAY(summaries.last_recorded_at) = DAY(NOW())
   ORDER BY
     ord.`order` IS NULL,
     ord.`order`,
@@ -70,8 +72,8 @@ foreach($today as $sensorName => $rates) {
       $watts = sprintf("%.2f", $sensorData['latest_kw'] * 1000);
 
       $formatted .= "
-        <td rowspan='$ratesCount'>{$sensorData['sensor_name']}</td>
-        <td rowspan='$ratesCount' class='right'>{$watts}W</td>
+        <td rowspan='$ratesCount' class='name'>{$sensorData['sensor_name']}</td>
+        <td rowspan='$ratesCount' class='current right'>{$watts}W</td>
       ";
     }
 
@@ -111,7 +113,9 @@ foreach($today as $sensorName => $rates) {
         font-weight: bold;
       }
 
-      tr:nth-child(even) {
+      tr:nth-child(even),
+      td.name,
+      td.current {
         background-color: #f2f2f2;
       }
 
