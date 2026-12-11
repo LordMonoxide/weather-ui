@@ -75,7 +75,13 @@ foreach($today as $sensorName => $rates) {
 
       for($i = 0; $i < $ratesCount; $i++) {
         if($rates[$i]['is_current']) {
-          $watts = sprintf("%.2f", $sensorData['latest_kw'] * 1000);
+          $watts = $sensorData['latest_kw'] * 1000;
+
+          if($watts >= 0) {
+            $watts = sprintf("%.2f", $sensorData['latest_kw'] * 1000);
+          } else {
+            $watts = sprintf("-%.2f", abs($sensorData['latest_kw'] * 1000));
+          }
 
           $formatted .= "
             <td rowspan='$ratesCount' class='current right'>{$watts}W</td>
