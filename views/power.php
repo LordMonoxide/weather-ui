@@ -89,10 +89,10 @@ foreach($today as $sensorName => $rates) {
 
     $cost = $sensorData['daily_cost'];
 
-    if($cost >= 0) {
-      $cost = '$' . $cost;
+    if(str_starts_with($cost, '-')) {
+      $cost = '-$' . substr($cost, 1);
     } else {
-      $cost = '-$' . abs($cost);
+      $cost = '$' . $cost;
     }
 
     $formatted .= "
