@@ -1,0 +1,122 @@
+<?php declare(strict_types = 1);
+
+use Medoo\Medoo;
+use Weather\Ui\Sensor;
+
+$rateMap = [
+  "ON_PEAK" => "On Peak",
+  "MID_PEAK" => "Mid Peak",
+  "OFF_PEAK" => "Off Peak",
+];
+
+$db = new Medoo([
+  'type' => 'mysql',
+  'host' => 'localhost',
+  'database' => 'power',
+  'username' => 'power',
+  'password' => 'power',
+]);
+
+$todayResults = $db->query(
+<<<SQL
+  SELECT
+    names.sensor_name, rates.rate_tier, summaries.daily_kwh, summaries.daily_cost, summaries.latest_kw, summaries.last_recorded_at
+  FROM sensor_names names
+  JOIN daily_summaries summaries
+    ON names.sensor_id = summaries.sensor_id
+  JOIN rate_history rates
+    ON summaries.rate_id = rates.rate_id
+  LEFT JOIN sensor_order ord
+    ON names.sensor_id = ord.sensor_id
+  ORDER BY
+    ord.`order` IS NULL,
+    ord.`order`,
+    names.sensor_name;
+SQL
+)->fetchAll(PDO::FETCH_ASSOC);
+
+$today = [];
+
+foreach($todayResults as $result) {
+  $today[$result['sensor_name']][] = $result;
+}
+
+$now = date('Y-m-d H:i:s');
+
+$formatted = '';
+foreach($today as $sensorName => $rates) {
+  foreach($rates as $sensorData) {
+    $formatted .= "<tr>
+        <td>{$sensorData['sensor_name']}</td>
+        <td>{$rateMap[$sensorData['rate_tier']]}</td>
+        <td>{$sensorData['daily_kwh']}kWh</td>
+        <td>\${$sensorData['daily_cost']}</td>
+        <td>{$sensorData['latest_kw']}kW</td>
+      ";
+
+    $formatted .= "<td class='timestamp'>{$sensorData['last_recorded_at']}</td></tr>";
+  }
+}
+
+?>
+
+<!DOCTYPE html>
+
+<html lang="en">
+  <head>
+    <title>Weather</title>
+    <meta http-equiv="refresh" content="30">
+    <style>
+      body {
+        font-family: Arial, Helvetica, sans-serif;
+      }
+
+      .location {
+        padding: 0.3em;
+        text-align: center;
+        background-color: #dddddd;
+        font-weight: bold;
+      }
+
+      td {
+        padding-left: 0.5em;
+        padding-right: 0.5em;
+      }
+
+      thead td {
+        border-bottom: 1px solid black;
+        font-weight: bold;
+      }
+
+      tr:nth-child(even) {
+        background-color: #f2f2f2;
+      }
+
+      td:not(:first-child,:last-child) {
+        text-align: right;
+      }
+
+      .last-refresh {
+        color: grey;
+      }
+    </style>
+  </head>
+  <body>
+    <table>
+      <thead>
+        <tr>
+          <td>Sensor</td>
+          <td>Rate Tier</td>
+          <td>Total kWh</td>
+          <td>Total Cost</td>
+          <td>Current kW</td>
+          <td>Updated</td>
+        </tr>
+      </thead>
+      <tbody>
+        <?= $formatted ?>
+      </tbody>
+    </table>
+    <p class="last-refresh">Last refresh: <?= $now ?></p>
+  </body>
+</html>
