@@ -22,21 +22,9 @@
       <path value="$PROJECT_DIR$/vendor/psr/http-server-middleware" />
       <path value="$PROJECT_DIR$/vendor/nikic/fast-route" />
       <path value="$PROJECT_DIR$/vendor/ralouphie/getallheaders" />
-      <path value="$PROJECT_DIR$/vendor/symfony/polyfill-php80" />
       <path value="$PROJECT_DIR$/vendor/slim/psr7" />
       <path value="$PROJECT_DIR$/vendor/fig/http-message-util" />
       <path value="$PROJECT_DIR$/vendor/catfan/medoo" />
-      <path value="$PROJECT_DIR$/vendor/raphhh/trex-reflection" />
-      <path value="$PROJECT_DIR$/vendor/icanboogie/inflector" />
-      <path value="$PROJECT_DIR$/vendor/bapcat/facade" />
-      <path value="$PROJECT_DIR$/vendor/bapcat/tailor" />
-      <path value="$PROJECT_DIR$/vendor/bapcat/persist" />
-      <path value="$PROJECT_DIR$/vendor/bapcat/hashing" />
-      <path value="$PROJECT_DIR$/vendor/bapcat/propifier" />
-      <path value="$PROJECT_DIR$/vendor/bapcat/values" />
-      <path value="$PROJECT_DIR$/vendor/bapcat/nom" />
-      <path value="$PROJECT_DIR$/vendor/bapcat/phi" />
-      <path value="$PROJECT_DIR$/vendor/eloquent/enumeration" />
     </include_path>
   </component>
   <component name="PhpProjectSharedConfiguration" php_language_level="8.0">

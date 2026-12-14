@@ -4,9 +4,6 @@
     "slim/slim": "^4.13",
     "slim/psr7": "^1.6",
     "catfan/medoo": "^2.1",
-    "bapcat/facade": "^4.0",
-    "bapcat/phi": "^4.0",
-    "eloquent/enumeration": "^6.0",
     "ext-pdo": "*"
   }
   ,

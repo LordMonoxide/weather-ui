@@ -1,7 +1,6 @@
 <?php declare(strict_types = 1);
 
 use Medoo\Medoo;
-use Weather\Ui\Sensor;
 
 $format = static function($result): string {
   return sprintf("%.02f", $result);
@@ -12,13 +11,6 @@ $formatTemp = static function($result): string {
   return sprintf("%.02f°C (%.02f°F)", $result, $f);
 };
 
-$sensorMap = [
-  "TEMP" => "Temperature",
-  "HUMIDITY" => "Humidity",
-  "PRESSURE" => "Pressure",
-  "VOC" => "VOCs",
-];
-
 $db = new Medoo([
   'type' => 'mysql',
   'host' => 'localhost',
@@ -27,48 +19,58 @@ $db = new Medoo([
   'password' => 'weather',
 ]);
 
-$todayResults = $db->query('SELECT sensor, high, low FROM daily WHERE `date` = CURDATE()')->fetchAll(PDO::FETCH_ASSOC);
-$yesterdayResults = $db->query('SELECT sensor, high, low FROM daily WHERE `date` = CURDATE() - INTERVAL 1 DAY')->fetchAll(PDO::FETCH_ASSOC);
+$sensorNamesResults = $db->query("SELECT * FROM sensor_names")->fetchAll(PDO::FETCH_ASSOC);
+$sensorTypesResults = $db->query("SELECT * FROM sensor_types")->fetchAll(PDO::FETCH_ASSOC);
+
+$sensorNames = [];
+foreach($sensorNamesResults as $sensorNamesResult) {
+  $sensorNames[$sensorNamesResult['id']] = $sensorNamesResult['display_name'];
+}
+
+$sensorTypeNames = [];
+foreach($sensorTypesResults as $sensorTypesResult) {
+  $sensorTypeNames[$sensorTypesResult['id']] = $sensorTypesResult['display_name'];
+}
+
+$todayResults = $db->query("SELECT * FROM daily WHERE date = CURDATE()")->fetchAll(PDO::FETCH_ASSOC);
+$yesterdayResults = $db->query("SELECT * FROM daily WHERE date = CURDATE() - INTERVAL 1 DAY")->fetchAll(PDO::FETCH_ASSOC);
 
 $today = [];
 $yesterday = [];
 
 foreach($todayResults as $result) {
-  $today[$result['sensor']] = ['high' => $result['high'], 'low' => $result['low']];
+  $today[$result['sensor_name_id']][$result['sensor_type_id']] = ['high' => $result['high'], 'low' => $result['low']];
 }
 
 foreach($yesterdayResults as $result) {
-  $yesterday[$result['sensor']] = ['high' => $result['high'], 'low' => $result['low']];
+  $yesterday[$result['sensor_name_id']][$result['sensor_type_id']] = ['high' => $result['high'], 'low' => $result['low']];
 }
 
 $currentReadings = [];
-foreach(Sensor::members() as $sensor) {
-  foreach($sensor->types as $type) {
-    $key = $sensor->key() . '_' . $type;
-    $currentReadings[$sensor->key()][$type] = $db->query("SELECT reading, timestamp FROM readings WHERE sensor='$key' AND DATE(`timestamp`) = CURDATE() ORDER BY `timestamp` DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+foreach($today as $sensorNameId => $sensorTypes) {
+  foreach($sensorTypes as $sensorTypeId => $sensorData) {
+    $currentReadings[$sensorNameId][$sensorTypeId] = $db->query("SELECT reading, timestamp FROM readings WHERE sensor_name_id=$sensorNameId AND sensor_type_id=$sensorTypeId AND DATE(`timestamp`) = CURDATE() ORDER BY `timestamp` DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
   }
 }
 
 $now = date('Y-m-d H:i:s');
 
 $formatted = '';
-foreach($currentReadings as $location => $types) {
-  $locationName = Sensor::memberByKey($location)->name;
-  $formatted .= "<tr><td class='location' colspan='7'>{$locationName}</td></tr>";
+foreach($currentReadings as $sensorNameId => $sensorTypes) {
+  $formatted .= "<tr><td class='location' colspan='7'>$sensorNames[$sensorNameId]</td></tr>";
 
-  foreach($types as $sensor => $result) {
-    $fullSensor = $location . '_' . $sensor;
-    $f = str_ends_with($sensor, "TEMP") ? $formatTemp : $format;
+  foreach($sensorTypes as $sensorTypeId => $result) {
+    $f = str_ends_with($sensorTypeNames[$sensorTypeId], "TEMP") ? $formatTemp : $format;
 
     $formatted .= "<tr>
-        <td>{$sensorMap[$sensor]}</td>
+        <td>$sensorTypeNames[$sensorTypeId]</td>
         <td>{$f($result['reading'])}</td>
       ";
 
-    if(array_key_exists($fullSensor, $today)) {
+    if(array_key_exists($sensorNameId, $today) && array_key_exists($sensorTypeId, $today[$sensorNameId])) {
       $formatted .= "
-          <td class='high'>{$f($today[$fullSensor]['high'])}</td>
-          <td class='low'>{$f($today[$fullSensor]['low'])}</td>
+          <td class='high'>{$f($today[$sensorNameId][$sensorTypeId]['high'])}</td>
+          <td class='low'>{$f($today[$sensorNameId][$sensorTypeId]['low'])}</td>
         ";
     } else {
       $formatted .= "
@@ -77,10 +79,10 @@ foreach($currentReadings as $location => $types) {
         ";
     }
 
-    if(array_key_exists($fullSensor, $yesterday)) {
+    if(array_key_exists($sensorNameId, $yesterday) && array_key_exists($sensorTypeId, $yesterday[$sensorNameId])) {
       $formatted .= "
-          <td class='high'>{$f($yesterday[$fullSensor]['high'])}</td>
-          <td class='low'>{$f($yesterday[$fullSensor]['low'])}</td>
+          <td class='high'>{$f($yesterday[$sensorNameId][$sensorTypeId]['high'])}</td>
+          <td class='low'>{$f($yesterday[$sensorNameId][$sensorTypeId]['low'])}</td>
         ";
     } else {
       $formatted .= "

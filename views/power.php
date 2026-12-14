@@ -1,7 +1,6 @@
 <?php declare(strict_types = 1);
 
 use Medoo\Medoo;
-use Weather\Ui\Sensor;
 
 $rateMap = [
   "ON_PEAK" => "On Peak",
