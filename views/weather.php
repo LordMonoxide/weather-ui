@@ -24,12 +24,14 @@ $sensorTypesResults = $db->query("SELECT * FROM sensor_types")->fetchAll(PDO::FE
 
 $sensorNames = [];
 foreach($sensorNamesResults as $sensorNamesResult) {
-  $sensorNames[$sensorNamesResult['id']] = $sensorNamesResult['name'];
+  $sensorNames[$sensorNamesResult['id']] = $sensorNamesResult['display'];
 }
 
 $sensorTypeNames = [];
+$sensorIsTemperature = [];
 foreach($sensorTypesResults as $sensorTypesResult) {
-  $sensorTypeNames[$sensorTypesResult['id']] = $sensorTypesResult['name'];
+  $sensorTypeNames[$sensorTypesResult['id']] = $sensorTypesResult['display'];
+  $sensorIsTemperature[$sensorTypesResult['id']] = strtolower($sensorTypesResult['name']) === 'temp';
 }
 
 $todayResults = $db->query("SELECT * FROM daily WHERE date = CURDATE()")->fetchAll(PDO::FETCH_ASSOC);
@@ -60,7 +62,7 @@ foreach($currentReadings as $sensorNameId => $sensorTypes) {
   $formatted .= "<tr><td class='location' colspan='7'>$sensorNames[$sensorNameId]</td></tr>";
 
   foreach($sensorTypes as $sensorTypeId => $result) {
-    $f = str_ends_with($sensorTypeNames[$sensorTypeId], "TEMP") ? $formatTemp : $format;
+    $f = $sensorIsTemperature[$sensorTypeId] ? $formatTemp : $format;
 
     $formatted .= "<tr>
         <td>$sensorTypeNames[$sensorTypeId]</td>
