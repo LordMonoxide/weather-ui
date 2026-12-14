@@ -24,12 +24,12 @@ $sensorTypesResults = $db->query("SELECT * FROM sensor_types")->fetchAll(PDO::FE
 
 $sensorNames = [];
 foreach($sensorNamesResults as $sensorNamesResult) {
-  $sensorNames[$sensorNamesResult['id']] = $sensorNamesResult['display_name'];
+  $sensorNames[$sensorNamesResult['id']] = $sensorNamesResult['name'];
 }
 
 $sensorTypeNames = [];
 foreach($sensorTypesResults as $sensorTypesResult) {
-  $sensorTypeNames[$sensorTypesResult['id']] = $sensorTypesResult['display_name'];
+  $sensorTypeNames[$sensorTypesResult['id']] = $sensorTypesResult['name'];
 }
 
 $todayResults = $db->query("SELECT * FROM daily WHERE date = CURDATE()")->fetchAll(PDO::FETCH_ASSOC);
